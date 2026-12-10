@@ -61,5 +61,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ggds-color-focus,#1
 
 .volunteer-hero h1{color:inherit}
 .filter-grid>*{min-width:0}
+.filter-grid .ggds-select{min-width:0;width:100%;max-width:100%}
 .filter-grid button{width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:60rem){.filter-grid button{grid-column:1/-1}}
