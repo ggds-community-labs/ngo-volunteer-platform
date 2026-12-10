@@ -3,7 +3,7 @@ import secrets
 import sys
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import RedirectResponse
-from core import db,e,page,bind_static,form_guard
+from core import db,e,page,bind_static,read_small_form,limit_submission
 TITLE='NGO & Volunteer Platform'
 app=FastAPI(title=TITLE,docs_url=None,redoc_url=None,openapi_url=None)
 bind_static(app)
@@ -43,9 +43,10 @@ def join_form(id:int):
 
 @app.post('/join/{id}')
 async def join(id:int,request:Request):
- form_guard(request)
- f=await request.form();alias=str(f.get('alias','')).strip();motivation=str(f.get('motivation','')).strip()
+ f=await read_small_form(request)
+ alias=str(f.get('alias','')).strip();motivation=str(f.get('motivation','')).strip()
  if not (2<=len(alias)<=80) or not (10<=len(motivation)<=1000): raise HTTPException(422,'Check the reference name and motivation, then try again.')
+ limit_submission(request, "join")
  token=secrets.token_urlsafe(24)
  with db() as c:
   if not c.execute('SELECT 1 FROM opportunities WHERE id=? AND active=1',(id,)).fetchone(): raise HTTPException(404)
