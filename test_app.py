@@ -61,3 +61,30 @@ def test_submission_rate_limit_without_client_ip_storage():
         keys=conn.execute('SELECT DISTINCT client_key FROM submission_limits').fetchall()
         assert len(keys)==1 and len(keys[0][0])==64
         assert 'testclient' not in keys[0][0]
+
+
+def test_preview_fixtures_facets_detail_and_validation():
+    from app import seed_preview
+    seed_preview()
+    seed_preview()
+    c = TestClient(app)
+    catalog = c.get('/?cause=Education&commitment=Weekly')
+    assert catalog.status_code == 200
+    assert '1 matching opportunities' in catalog.text
+    assert 'Practice Reading Club' in catalog.text
+    assert 'Shoreline Steward Day' not in catalog.text
+    assert c.get('/?cause=not-valid').status_code == 422
+    with db() as conn:
+        item = conn.execute("SELECT id FROM opportunities WHERE title='Practice Reading Club'").fetchone()[0]
+    summary = c.get(f'/opportunities/{item}')
+    assert '2 hours per week' in summary.text
+    assert 'Verification not confirmed' in summary.text
+    profile = c.get('/organisations/', params={'name':'Fictional Civic Circle'})
+    assert 'Stories and Supplies Desk' in profile.text
+    assert 'Shoreline Steward Day' not in profile.text
+    assert c.get('/opportunities/99999').status_code == 404
+    form = c.post(f'/join/{item}', data={'alias':'<x>','motivation':'no'})
+    assert form.status_code == 422
+    assert 'Check your registration' in form.text
+    assert 'aria-describedby="motivation-error"' in form.text
+    assert 'value="&lt;x&gt;"' in form.text

@@ -59,3 +59,11 @@ The asset build runs the actual upstream `ggds-css-subset` tool on `app.py` and 
 Public submissions accept **URL-encoded forms only**, enforce a **20,000-byte streamed body limit**, reject duplicate fields and accept at most eight fields. There is a SQLite-backed per-client limit of **10 accepted submissions per hour** with HTTP 429 and Retry-After. Client identifiers are HMAC-hashed rather than storing raw IP addresses.
 
 Set a long, random `APP_RATE_SECRET` consistently across workers. Configure trusted proxy handling server-side; do not trust unverified forwarded-IP headers. A shared database is necessary for consistent limits across instances. These basic protections are not a substitute for authentication, verified organisation roles, spam controls or privacy review; do not treat this as production ready.
+
+## Catalogue and private previews
+
+Use `python app.py seed-preview` only on an isolated, disposable SQLite database. The six fictional roles exercise cause and commitment filters, detailed time requirements and organisation pages. The command is repeatable and does not turn sample organisations into verified organisations. Never run it on a real catalogue. Standalone installs have no sample rows unless explicitly seeded.
+
+Registrations retain the existing private bearer receipt for standalone use; the protected Labs preview converts it to a browser-scoped private receipt. Do not collect contact details during the preview. Organisation verification and admin dashboards are not implemented in this slice.
+
+`pytest -q` tests route behavior, registration safeguards and catalogue filtering. The browser smoke tests reflow at 320, 360, 375, 390, 430 and 1280 pixels and exercises search, details and registration at 320px. Automated checks are not real-device or full accessibility certification.
