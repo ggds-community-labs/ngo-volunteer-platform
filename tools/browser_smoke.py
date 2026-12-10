@@ -83,9 +83,10 @@ try:
    a11y_page=browser.new_page(viewport={'width':width,'height':840})
    a11y_page.goto(f'http://127.0.0.1:{port}/')
    a11y_page.evaluate(axe_source)
-   ids=a11y_page.evaluate('async () => (await axe.run()).violations.map(v=>v.id)')
+   ids=a11y_page.evaluate('async () => (await axe.run()).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))')
    reflow=a11y_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
-   a11y.append({'width':width,'axe_violations':ids,'reflow_ok':reflow})
+   overflow=a11y_page.evaluate('Array.from(document.querySelectorAll("main *")).filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(el=>el.className||el.tagName)') if not reflow else []
+   a11y.append({'width':width,'axe_violations':ids,'reflow_ok':reflow,'overflow':overflow})
    if ids or not reflow:errors.append(f'accessibility smoke failed at {width}px')
    a11y_page.close()
   result={'route':'/','viewport':'375x812','network':'400ms RTT, 400kbps downstream, 4x CPU throttle','first_useful_heading_ms':first,'encoded_transfer_bytes':total,'requests':cold_count,'entry_js_transfer_bytes':cold_js,'warm_heading_ms':warm_heading_ms,'warm_transfer_bytes':received['bytes'],'a11y':a11y,'horizontal_scroll':horizontal,'first_tab_href':focus,'failures':errors}

@@ -58,3 +58,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ggds-color-focus,#1
 @media(max-width:60rem){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid .search{grid-column:1/-1}}
 @media(max-width:44rem){.volunteer-hero,.detail-grid{grid-template-columns:1fr}.volunteer-hero h1{font-size:var(--ggds-font-size-2xl,1.75rem)}}
 @media(max-width:23rem){.filter-grid{grid-template-columns:minmax(0,1fr)}.directory-stats div{padding:.48rem}.role-actions{gap:.6rem}.site-header{row-gap:0}}
+
+.volunteer-hero h1{color:inherit}
+.filter-grid>*{min-width:0}
+.filter-grid button{width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:60rem){.filter-grid button{grid-column:1/-1}}
